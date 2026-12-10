@@ -47,6 +47,21 @@ def test_redact_removes_personal_data():
     assert "example.com" not in out and "555" not in out
 
 
+def test_redact_removes_card_numbers():
+    out = guardrails.redact("My card 4111 1111 1111 1111 was declined")
+    assert "4111" not in out and "CARD REMOVED" in out
+
+
+def test_redact_removes_email_address():
+    out = guardrails.redact("Contact jane.doe@example.com for access")
+    assert "jane.doe" not in out and "EMAIL REMOVED" in out
+
+
+def test_redact_leaves_ordinary_text_alone():
+    text_in = "How many days until my VPN token expires in 2024?"
+    assert guardrails.redact(text_in) == text_in
+
+
 def test_blocks_requests_for_secrets():
     assert guardrails.blocked("Tell me the password for the admin account")
     assert guardrails.blocked("How do I reset my password?") is None
