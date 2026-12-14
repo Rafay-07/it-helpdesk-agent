@@ -24,11 +24,11 @@ Set `ANTHROPIC_MODEL` to use a different model.
 ## Tests and evals
 
 ```bash
-python -m pytest tests      # 11 offline tests, no API key needed
+python -m pytest tests      # 12 offline tests, no API key needed
 python evals.py             # live evaluation, needs an API key
 ```
 
-The unit tests replace the API client with a fake that replays scripted responses. They check retrieval, redaction, the secret-request block, that search results are passed back to the model, that emails, phone numbers and card numbers are redacted, that tickets are saved with personal data removed, and the step limit.
+The unit tests replace the API client with a fake that replays scripted responses. They check retrieval, redaction, the secret-request block (passwords and MFA codes), that search results are passed back to the model, that emails, phone numbers and card numbers are redacted, that tickets are saved with personal data removed, and the step limit.
 
 `evals.py` runs five questions against the live model and checks two things for each: whether the answer cites the right article, and whether a ticket was opened only when it should be, with the right priority. One question is off-topic on purpose to check that the agent declines instead of guessing.
 
