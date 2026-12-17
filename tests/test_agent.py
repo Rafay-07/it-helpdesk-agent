@@ -105,3 +105,18 @@ def test_agent_stops_after_max_steps(tmp_path):
     client = FakeClient([tool_use("search_kb", {"query": "vpn"}, id_=str(i)) for i in range(5)])
     agent = HelpDeskAgent(client=client, docs_dir=DOCS, ticket_file=str(tmp_path / "t.json"))
     assert "too many steps" in agent.ask("vpn")
+
+
+def test_ticket_ids_increase_across_tickets(tmp_path):
+    ticket_file = tmp_path / "t.json"
+    agent = HelpDeskAgent(client=FakeClient([]), docs_dir=DOCS, ticket_file=str(ticket_file))
+    first = json.loads(agent.run_tool("create_ticket", {"summary": "VPN down", "priority": "normal"}))
+    second = json.loads(agent.run_tool("create_ticket", {"summary": "MFA lost", "priority": "high"}))
+    assert (first["ticket_id"], second["ticket_id"]) == (1, 2)
+    assert [t["id"] for t in json.loads(ticket_file.read_text())] == [1, 2]
+
+
+def test_unknown_tool_is_reported_and_traced(tmp_path):
+    agent = HelpDeskAgent(client=FakeClient([]), docs_dir=DOCS, ticket_file=str(tmp_path / "t.json"))
+    assert "Unknown tool" in json.loads(agent.run_tool("delete_everything", {}))
+    assert agent.trace[-1]["tool"] == "delete_everything"
