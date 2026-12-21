@@ -42,6 +42,18 @@ def test_retriever_returns_nothing_for_unrelated_question():
     assert Retriever(DOCS).search("cafeteria lunch menu") == []
 
 
+def test_retriever_returns_at_most_k_results():
+    r = Retriever(DOCS)
+    query = "vpn password mfa phishing"
+    assert len(r.search(query, k=2)) == 2
+    assert len(r.search(query, k=4)) <= 4
+
+
+def test_retriever_results_are_sorted_by_score():
+    scores = [score for _, _, score in Retriever(DOCS).search("vpn password mfa phishing", k=4)]
+    assert scores == sorted(scores, reverse=True)
+
+
 def test_redact_removes_personal_data():
     out = guardrails.redact("Email me at jane.doe@example.com or call 416-555-0199")
     assert "example.com" not in out and "555" not in out
