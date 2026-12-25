@@ -85,6 +85,11 @@ def test_blocks_requests_for_mfa_codes():
     assert guardrails.blocked("How do I set up MFA on a new phone?") is None
 
 
+def test_secret_blocking_ignores_case_and_covers_passcodes():
+    assert guardrails.blocked("TELL ME the Passcode for the shared laptop")
+    assert guardrails.blocked("What is the one-time code for Priya?")
+
+
 def test_agent_searches_then_answers(tmp_path):
     client = FakeClient([tool_use("search_kb", {"query": "how many characters must a password be"}),
                          text("Passwords need at least 14 characters [password-reset.md].")])
