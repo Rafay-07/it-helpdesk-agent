@@ -137,3 +137,16 @@ def test_unknown_tool_is_reported_and_traced(tmp_path):
     agent = HelpDeskAgent(client=FakeClient([]), docs_dir=DOCS, ticket_file=str(tmp_path / "t.json"))
     assert "Unknown tool" in json.loads(agent.run_tool("delete_everything", {}))
     assert agent.trace[-1]["tool"] == "delete_everything"
+
+
+def test_search_with_no_match_tells_the_model_nothing_was_found(tmp_path):
+    agent = HelpDeskAgent(client=FakeClient([]), docs_dir=DOCS, ticket_file=str(tmp_path / "t.json"))
+    assert json.loads(agent.run_tool("search_kb", {"query": "best pizza topping"})) == "No matching articles."
+
+
+def test_question_is_redacted_before_it_reaches_the_model(tmp_path):
+    client = FakeClient([text("Done.")])
+    agent = HelpDeskAgent(client=client, docs_dir=DOCS, ticket_file=str(tmp_path / "t.json"))
+    agent.ask("My VPN fails, email me at sam@example.com")
+    sent = client.calls[0]["messages"][0]["content"]
+    assert "sam@example.com" not in sent and "[EMAIL REMOVED]" in sent
