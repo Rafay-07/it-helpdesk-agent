@@ -150,3 +150,9 @@ def test_question_is_redacted_before_it_reaches_the_model(tmp_path):
     agent.ask("My VPN fails, email me at sam@example.com")
     sent = client.calls[0]["messages"][0]["content"]
     assert "sam@example.com" not in sent and "[EMAIL REMOVED]" in sent
+
+
+def test_retriever_skips_headings_and_blank_lines(tmp_path):
+    (tmp_path / "printer.md").write_text("# Printer setup\n\nInstall the driver from the portal.\n\n## Jams\nOpen tray two.\n")
+    r = Retriever(str(tmp_path))
+    assert r.chunks == [("printer.md", "Install the driver from the portal."), ("printer.md", "Open tray two.")]
